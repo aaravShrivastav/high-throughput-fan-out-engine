@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package com.fanout.engine.proto;
+
+message RecordPayload {
+  string id = 1;
+  string name = 2;
+  int32 age = 3;
+}

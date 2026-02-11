@@ -1,0 +1,40 @@
+inputFilePath: sample-data/input.csv
+inputFormat: csv
+queueSize: 2000
+workerThreads: 12
+metricsIntervalSeconds: 5
+deadLetterFilePath: build/dead-letter-records.jsonl
+
+retry:
+  maxAttempts: 3
+  baseBackoffMillis: 100
+
+sinks:
+  rest-api:
+    type: rest
+    enabled: true
+    rateLimitPerSecond: 120
+    minLatencyMillis: 10
+    maxLatencyMillis: 40
+    failureProbability: 0.02
+  grpc-service:
+    type: grpc
+    enabled: true
+    rateLimitPerSecond: 200
+    minLatencyMillis: 5
+    maxLatencyMillis: 30
+    failureProbability: 0.015
+  mq-topic:
+    type: mq
+    enabled: true
+    rateLimitPerSecond: 150
+    minLatencyMillis: 8
+    maxLatencyMillis: 35
+    failureProbability: 0.01
+  wide-db:
+    type: widedb
+    enabled: true
+    rateLimitPerSecond: 300
+    minLatencyMillis: 4
+    maxLatencyMillis: 20
+    failureProbability: 0.01

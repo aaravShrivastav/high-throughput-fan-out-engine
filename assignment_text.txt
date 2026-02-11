@@ -1,0 +1,228 @@
+
+=== PAGE 1 ===
+Java  Backend  Engineering  Challenge:  
+High-Throughput
+ 
+Fan-Out
+ 
+Engine
+ 1.  Overview  
+The  goal  of  this  assignment  is  to  build  a  Distributed  Data  Fan-Out  &  Transformation  Engine .  
+In
+ 
+modern
+ 
+data
+ 
+architectures,
+ 
+we
+ 
+often
+ 
+need
+ 
+to
+ 
+take
+ 
+a
+ 
+single
+ 
+source
+ 
+of
+ 
+truth
+ 
+(like
+ 
+a
+ 
+bulk
+ 
+data
+ 
+export)
+ 
+and
+ 
+propagate
+ 
+it
+ 
+to
+ 
+various
+ 
+specialized
+ 
+systems
+ 
+(Search
+ 
+indexes,
+ 
+Analytics
+ 
+DBs,
+ 
+Cache,
+ 
+Third-party
+ 
+APIs).
+ 
+You  are  required  to  build  a  Java  application  that  reads  records  from  a  flat-file  source  and  
+dispatches
+ 
+them
+ 
+to
+ 
+distinct
+ 
+types
+ 
+of
+ 
+sinks,
+ 
+ensuring
+ 
+that
+ 
+data
+ 
+is
+ 
+transformed
+ 
+correctly
+ 
+for
+ 
+each
+ 
+and
+ 
+that
+ 
+the
+ 
+system
+ 
+does
+ 
+not
+ 
+overwhelm
+ 
+downstream
+ 
+services.
+ 
+2.  Technical  Architecture  A.  Ingestion  Layer  (The  Producer)  
+●  Source:  Support  local  files  (CSV,  JSONL,  or  Fixed-width). ●  Memory  Management:  The  system  must  process  files  up  to  100GB.  You  must  not  load  
+the
+ 
+entire
+ 
+file
+ 
+into
+ 
+memory. 
+B.  Transformation  Layer  (The  Strategy  Pattern)  
+Each  sink  requires  a  different  format.  Implement  a  transformation  that  handles:  ●  Source  (JSON/CSV)  →  Sink  A  (JSON) :  For  REST  APIs. ●  Source  (JSON/CSV)  →  Sink  B  (Protobuf) :  For  gRPC. ●  Source  (JSON/CSV)  →  Sink  C  (XML) :  For  legacy  Message  Queues. ●  Source  (JSON/CSV)  →  Sink  D  (Avro/CQL  Map) :  For  Wide-column  DBs  
+(Cassandra/Aerospike/DynamoDB/ScyllaDB). 
+C.  Distribution  Layer  (The  Sinks)  
+You  must  implement  "Mock  Sinks"  that  simulate  the  following  interfaces:  1.  REST  API  Sink:  Simulates  an  HTTP/2  client  sending  POST  requests. 2.  gRPC  Sink:  Simulates  a  bi-directional  or  unary  streaming  gRPC  client. 3.  Message  Queue  Sink:  Simulates  publishing  to  a  topic  (e.g.,  Kafka/RabbitMQ). 4.  Wide-Column  DB  Sink:  Simulates  an  asynchronous  UPSERT  to  a  Cassandra-like  table. 
+D.  Throttling  &  Resilience  
+●  Dynamic  Throttling:  Each  sink  must  have  a  configurable  Rate  Limit  (e.g.,  REST:  50  
+req/sec,
+ 
+DB:
+ 
+1000
+ 
+req/sec).
+ 
+Implement
+ 
+this
+ 
+using
+ 
+an
+ 
+algorithm
+ 
+or
+ 
+a
+ 
+library. ●  Backpressure:  Use  a  BlockingQueue  or  Java  Reactive  Streams  (Flow  API)  to  ensure  that  
+
+
+=== PAGE 2 ===
+if  sinks  are  slow,  the  memory  buffer  does  not  overflow  and  OOM  out. ●  Error  Handling:  Implement  the  best  practice  here.  A  record  can  have  a  maximum  of  3  
+retries. 
+3.  Requirements  Functional  
+1.  Concurrency:  Use  a  thread  pool  (e.g.,  VirtualThreads  in  Java  21  or  ForkJoinPool)  to  
+ensure
+ 
+sinks
+ 
+operate
+ 
+in
+ 
+parallel. 2.  Config-Driven:  The  endpoints,  rate  limits,  and  file  paths  must  be  defined  in  an  external  
+application.yaml
+ 
+or
+ 
+config.json. 3.  Observability:  Print  a  status  update  every  5  seconds  showing: ○  Records  processed. ○  Throughput  (records/sec). ○  Success  vs.  Failure  count  per  sink. 
+Non-Functional  
+1.  Zero  Data  Loss:  Every  record  in  the  source  file  must  be  accounted  for  (Success  or  
+Failure). 2.  Scalability:  The  system  should  scale  linearly  with  the  number  of  available  CPU  cores. 3.  Extensibility:  Adding  a  5th  sink  (e.g.,  Elasticsearch)  should  not  modify  the  core  
+orchestrator. 
+4.  Evaluation  Rubric  
+Category  Weight  Criteria  
+Concurrency  Logic  30%  Correct  use  of  CompletableFuture,  ExecutorService,  or  Virtual  Threads.  No  race  conditions.  
+Memory  Management  20%  Evidence  of  streaming.  Application  should  run  with  a  small  heap  (-Xmx512m)  regardless  of  file  size.  
+Design  Patterns  20%  Use  of  Strategy,  Factory,  or  Observer  patterns  to  manage  different  sinks  and  transformations.  
+
+
+=== PAGE 3 ===
+Resilience  20%  Effective  throttling,  retry  logic,  and  DLQ  implementation.  
+Testing  10%  Unit  tests  for  transformers  and  integration  tests  for  the  orchestrator  using  Mockito.  
+5.  Submission  Guidelines  GitHub  Repository  Setup  
+●  Repository  Link:  Submit  a  link  to  a  public  GitHub  repository  (if  private,  grant  access  to  the  
+specified
+ 
+reviewer). ●  Branching:  Use  a  main  branch  for  the  final  stable  code.  We  encourage  a  clear  commit  
+history
+ 
+showing
+ 
+the
+ 
+evolution
+ 
+of
+ 
+your
+ 
+design. ●  Structure: ○  /src:  Source  code. ○  /docs:  Design  diagrams  or  additional  notes. ○  docker-compose.yml:  For  infrastructure  (if  applicable). ○  README.md:  The  primary  documentation. 
+Documentation  Requirements  
+Your  README.md  must  include:  1.  Setup  Instructions:  Steps  to  build  and  run  the  application. 2.  Architecture  Diagram:  A  brief  visual  or  textual  description  of  your  data  flow. 3.  Design  Decisions:  Explain  how  you  handled  backpressure  and  why  you  chose  your  
+specific
+ 
+concurrency
+ 
+model. 4.  Assumptions:  Any  assumptions  made  regarding  data  formats  or  network  conditions.  5.  Prompts:  All  the  prompts  used  in  your  AI  tooling  of  choice  -  coding  prompts,  design  etc.  
+Artifacts  
+●  Provide  a  Maven  or  Gradle  build  file  (pom.xml  or  build.gradle). ●  Include  a  sample  input  file  and  the  corresponding  configuration  file  used  for  your  testing. 

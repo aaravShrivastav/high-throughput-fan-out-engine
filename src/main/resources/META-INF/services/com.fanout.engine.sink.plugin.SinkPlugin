@@ -1,0 +1,4 @@
+com.fanout.engine.sink.plugin.RestSinkPlugin
+com.fanout.engine.sink.plugin.GrpcSinkPlugin
+com.fanout.engine.sink.plugin.MqSinkPlugin
+com.fanout.engine.sink.plugin.WideDbSinkPlugin
